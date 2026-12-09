@@ -191,7 +191,10 @@ class MinorDefaultCusFakeLoad_SC(MinorFU):
     opLat = 1
 
 class MinorDefaultCusCompute_SC(MinorFU):
-    opClasses = minorMakeOpClassSet(["CusFUCompute_SC"])
+    opClasses = minorMakeOpClassSet([
+            "CusFUCompute_SC",
+            "CusFUCompute_SC_EMUL"
+            ])
     timings = [
         MinorFUTiming(description="CusFUCompute_SC", srcRegsRelativeLats=[2])
     ]
@@ -550,6 +553,8 @@ class BaseMinorCPU(BaseCPU):
     )
 
     i2ce_accel = Param.I2CE_driver(NULL, "I2CE_FU_driver")
+
+    i2ce_accel_emul = Param.AccelEMUL(NULL, "I2CE_FU_driver_EMUL")
 
     def addCheckerCpu(self):
         print("Checker not yet supported by MinorCPU")

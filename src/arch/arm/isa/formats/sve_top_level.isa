@@ -125,6 +125,15 @@ namespace Aarch64
     StaticInstPtr decodeSveContigStoreSICus_I2CE(ExtMachInst machInst);
     StaticInstPtr decodeRedAndSt_I2CE_SC(ExtMachInst machInst);
     
+
+    StaticInstPtr decodeSveLoadStructsSICusLoadInputs_I2CE_EMUL(ExtMachInst machInst);
+    StaticInstPtr decodeSveLoadStructsSICusLoadCodebooks_I2CE_EMUL(ExtMachInst machInst);
+    StaticInstPtr decodeSveContigLoadSICusLDIDX_I2CE_EMUL(ExtMachInst machInst);
+    StaticInstPtr decodeSveContigLoadSICusLDTmpRes_I2CE_EMUL(ExtMachInst machInst);
+    StaticInstPtr decodeSveContigStoreSICus_I2CE_EMUL(ExtMachInst machInst);
+
+
+
     StaticInstPtr decodeCusSveIntAdd1(ExtMachInst machInst);
 
     StaticInstPtr decodeSveMisc(ExtMachInst machInst);
@@ -524,6 +533,65 @@ namespace Aarch64
         return new Unknown64(machInst);
     }
 
+
+
+    StaticInstPtr
+    decodeCusSystemC_EMUL_Loop(ExtMachInst machInst)
+    {
+        switch(bits(machInst, 15, 13)) {
+
+            case 0x0:
+                // SC LOAD INPUTS
+                return decodeSveLoadStructsSICusLoadInputs_I2CE_EMUL(machInst);
+            case 0x1:
+                // SC LOAD INDEXES
+                return decodeSveContigLoadSICusLDIDX_I2CE_EMUL(machInst);
+            case 0x2:
+                // SC LOAD CODEBOOKS
+                return decodeSveLoadStructsSICusLoadCodebooks_I2CE_EMUL(machInst);
+            case 0x3:
+                {
+                // SC LOAD TMP RESULT
+                return decodeSveContigLoadSICusLDTmpRes_I2CE_EMUL(machInst);
+                }
+            case 0x4:
+                {
+                // SC EN COMPUTE
+                RegIndex rd = (RegIndex)(uint32_t)bits(machInst, 4, 0);
+                RegIndex rdsp = makeSP(rd); // destination
+
+                RegIndex rn = (RegIndex)(uint32_t)bits(machInst, 9, 5);
+                RegIndex rnsp = makeSP(rn);
+
+                return new Compute_en_EMUL64(machInst, rdsp, rnsp);
+                }
+            case 0x5:
+                {
+                return new Unknown64(machInst);
+                }
+            case 0x6:
+                {
+                // SC REDUCE
+                RegIndex rd = (RegIndex)(uint32_t)bits(machInst, 4, 0);
+                RegIndex rdsp = makeSP(rd);
+
+                RegIndex rn = (RegIndex)(uint32_t)bits(machInst, 9, 5);
+                RegIndex rnsp = makeSP(rn); // op1, must be destination of the first instruction to create dependency
+
+                // cout << "Decoding REDUCE EN with: " << rdsp << "  |  " << rnsp << endl;
+                return new Reduce_en_EMUL64(machInst, rdsp, rnsp);
+                }
+            case 0x7:
+                {
+                // SC STORE
+                return decodeSveContigStoreSICus_I2CE_EMUL(machInst);
+                }
+            default:
+                return new Unknown64(machInst);
+
+        }
+        return new Unknown64(machInst);
+    }
 
 
 

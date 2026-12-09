@@ -292,7 +292,7 @@ let {{
         //    << " SC=" << sc_time_stamp()
         //    << std::endl;
 
-        gem5::I2CE_driver* i2ce_driver_ptr = xc->tcBase()->getCpuPtr()->get_I2CE_Driver();
+        // gem5::I2CE_driver* i2ce_driver_ptr = xc->tcBase()->getCpuPtr()->get_I2CE_Driver();
 
         // cout << "Calling COMPUTE EN" << endl;
         // i2ce_driver_ptr->compute_enable();
@@ -306,6 +306,20 @@ let {{
         """, # code
         overrideOpClass="CusFUCompute_SCOp"
     )
+
+
+
+    buildDataXRegInst(
+        "compute_en_EMUL", # mnem
+        1, # num of regs interfaced
+        """
+
+        Dest = Op1;
+
+        """, # code
+        overrideOpClass="CusFUCompute_SC_EMUL_Op"
+    )
+
 
 
 
@@ -334,6 +348,25 @@ let {{
         """, # code
         overrideOpClass="CusReduce_SCOp"
     )
+
+
+
+
+
+
+    buildDataXRegInst(
+        "reduce_en_EMUL", # mnem
+        1, # num of regs interfaced
+        """
+
+        gem5::AccelEMUL* accel_emul = xc->tcBase()->getCpuPtr()->get_AccelEMUL();
+        accel_emul->reduce_enable();
+
+        """, # code
+        overrideOpClass="CusReduce_SCOp"
+    )
+
+
 
 
 

@@ -391,7 +391,7 @@ class SveLdStructSI_I2CE_LoadCB : public PredMacroOp
         // TODO: remove the dest input from the custom DeInterlv constructor
         dest = 2;
 
-        printf("==== CUS LD CB ===== --> n_iters = %d\n", n_iters);
+        // printf("==== CUS LD CB ===== --> n_iters = %d\n", n_iters);
 
         // The actual CB size to load is given by 2^cb_size_exp
         cb_size = 1;
@@ -405,24 +405,24 @@ class SveLdStructSI_I2CE_LoadCB : public PredMacroOp
         
         uint8_t ld_imm = imm;
 
-        printf("N-ITERS = %d --> N-uOP = %d\n", n_iters, numMicroops);
-        printf("N regs = %d\n", numregs);
+        // printf("N-ITERS = %d --> N-uOP = %d\n", n_iters, numMicroops);
+        // printf("N regs = %d\n", numregs);
         
 
         for(uint8_t it=0; it<n_iters; it++){
-            printf("=====  ADDING instructions for IT = %d =====\n", it);
+            // printf("=====  ADDING instructions for IT = %d =====\n", it);
 
             uint8_t base_uop_idx = (it * n_microOps_per_iter);
-            printf("BAse uop idx = %d\n", base_uop_idx);
+            // printf("BAse uop idx = %d\n", base_uop_idx);
             
             
             // IMM makes sure we are accessing subsequent interleaved data, skipping the previous ones.
             ld_imm = imm + (it * numregs);
-            printf("ld_imm = %d\n", ld_imm);
+            // printf("ld_imm = %d\n", ld_imm);
 
             // LOAD interleaved
             for (int i = 0; i < numregs; ++i) {
-                printf("Adding LD uOp[%d]\n", base_uop_idx + i);
+                // printf("Adding LD uOp[%d]\n", base_uop_idx + i);
                 microOps[base_uop_idx + i] = new MicroopLdMemType<Element>(
                         mnem, machInst, static_cast<RegIndex>(INTRLVREG0 + i),
                         gp, base, ld_imm, numregs, i, cb_size);
@@ -430,7 +430,7 @@ class SveLdStructSI_I2CE_LoadCB : public PredMacroOp
 
             // De-interleave
             for (int i = 0; i < numregs; ++i) {
-                printf("Adding DeInterl uOp[%d]\n", base_uop_idx + (i + numregs));
+                // printf("Adding DeInterl uOp[%d]\n", base_uop_idx + (i + numregs));
                 microOps[base_uop_idx + (i + numregs)] = new MicroopDeIntrlvType<Element>(
                         mnem, machInst, static_cast<RegIndex>((dest + i) % 32),
                         numregs, i, cb_size, it, this);

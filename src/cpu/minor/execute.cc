@@ -643,7 +643,9 @@ Execute::issue(ThreadID thread_id)
 
     // printf("[EXECUTE] getting the DRIVER ptr...\n");
     gem5::I2CE_driver* i2ce_driver_ptr = cpu.get_I2CE_Driver();
-    
+    gem5::AccelEMUL* accel_emul =  cpu.get_AccelEMUL();
+
+
     // printf("[EXECUTE] test_now ...\n");
     // bool test_now = i2ce_driver_ptr->is_ld_complete();
     // std::cout << "test now = " << test_now << std::endl;
@@ -698,12 +700,6 @@ Execute::issue(ThreadID thread_id)
                  *  inFlightInsts queue rather than having an FU. */
                 bool fu_is_capable = (!inst->isFault() ?
                     fu->provides(inst->staticInst->opClass()) : true);
-                
-
-                    ///////////
-                    // TRY TO LAUNCH WITH AN OLDER EXECUTE.CC FILEEE
-                    ///////////
-                
 
                 // fprintf(stderr, "INSTR NAME = %s\n", inst->staticInst->getName().c_str());
                 // fprintf(stderr, "[ISSUE] after provides: %d\n", fu_is_capable);
@@ -776,14 +772,28 @@ Execute::issue(ThreadID thread_id)
                     {
                         DPRINTF(MinorExecute, "Can't issue inst: %s yet\n",
                             *inst);
-                    // } else if( (inst->staticInst->opClass() == enums::CusFUCompute_SC) && (!i2ce_driver_ptr->is_ld_complete()))
-                    // } else if( (!inst->isFault()) && (inst->staticInst->opClass() == enums::CusFUCompute_SC) ){
-                    } else if ( 
-                                (!inst->isFault()) && 
-                                (inst->staticInst->opClass() == enums::CusFUCompute_SC) && 
-                                (!i2ce_driver_ptr->is_ld_complete())) 
-                                {
-                        DPRINTF(MinorExecute, "Can't issue I2CE compute since LD has not finished\n");
+                            
+                    } else if ( (!inst->isFault()) && 
+                                (inst->staticInst->opClass() == enums::CusFUCompute_SC) &&
+                                (i2ce_driver_ptr != NULL) &&
+                                (!i2ce_driver_ptr->is_ld_complete())
+                            ) {
+                                // printf("Can't issue I2CE SC compute since LD has not finished\n");
+                                DPRINTF(MinorExecute, "Can't issue I2CE compute since LD has not finished\n");
+                    } else if ( (!inst->isFault()) && 
+                                (inst->staticInst->opClass() == enums::CusFUCompute_SC_EMUL) &&
+                                (accel_emul != NULL) &&
+                                (!accel_emul->is_ld_complete())
+                            ) {
+                                // printf("Can't issue I2CE EMUL compute since LD has not finished\n");
+                                DPRINTF(MinorExecute, "Can't issue I2CE compute since LD has not finished\n");
+                    // } else {
+                    // } else if ( 
+                    //             (!inst->isFault()) && 
+                    //             (inst->staticInst->opClass() == enums::CusFUCompute_SC) && 
+                    //             (!i2ce_driver_ptr->is_ld_complete())) 
+                    //             {
+                    //     DPRINTF(MinorExecute, "Can't issue I2CE compute since LD has not finished\n");
                     } else {
                         /* Can insert the instruction into this FU */
                         DPRINTF(MinorExecute, "Issuing inst: %s"
@@ -871,21 +881,14 @@ Execute::issue(ThreadID thread_id)
                             (!inst->isFault()) &&
                             (inst->staticInst->opClass() == enums::CusFUCompute_SC)) 
                             {
-                            // issue_cycle_cmpt_en = cpu.curCycle() + Cycles(1);
-                            // printf("[TIMING] CusFUCompute_SC  entered FU at cycle %lu: %s\n",
-                            //         (uint64_t)issue_cycle_cmpt_en,
-                            //         inst->staticInst->getName().c_str()
-                            //     );
-
-                            // issue_cycle_cmpt_en = cpu.curCycle();
-                            // printf("[CMPT IN] CC = %lu, ID = %d\n", (uint64_t)issue_cycle_cmpt_en, cnt_cmpt_en);
-                            // cnt_cmpt_en++;
-
-                            // gem5::I2CE_driver* i2ce_driver_ptr = cpu.get_I2CE_Driver();
-                            
-                            // fprintf(stderr, "[EXECUTE] DRIVER compute enable...\n");
                             i2ce_driver_ptr->compute_enable();
-                            // fprintf(stderr, "[EXECUTE] DRIVER compute enable DONE\n");
+                        }
+
+                        if(
+                            (!inst->isFault()) &&
+                            (inst->staticInst->opClass() == enums::CusFUCompute_SC_EMUL)) 
+                            {
+                            accel_emul->compute_enable();
                         }
 
                         if (

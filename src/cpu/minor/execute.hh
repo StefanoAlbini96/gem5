@@ -57,6 +57,7 @@
 #include "cpu/minor/scoreboard.hh"
 #include "cpu/minor/cusFU_sve_tblMAC.hh"
 #include "cpu/minor/I2CE_systemC/I2CE_driver.hh"
+#include "cpu/minor/I2CE_Cpp/accel_emul.hh"
 
 namespace gem5
 {

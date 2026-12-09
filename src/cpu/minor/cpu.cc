@@ -83,6 +83,9 @@ MinorCPU::MinorCPU(const BaseMinorCPUParams &params) :
 
 
     i2ce_driver_fu = params.i2ce_accel;
+
+    i2ce_emul_fu = params.i2ce_accel_emul;
+
 }
 
 MinorCPU::~MinorCPU()

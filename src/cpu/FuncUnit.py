@@ -130,6 +130,7 @@ class OpClass(Enum):
         "CusFUadd",
         "CusFUFakeLoad_SC",
         "CusFUCompute_SC",
+        "CusFUCompute_SC_EMUL",
         "CusFUStall_SC",
         "CusReduce_SC",
     ]

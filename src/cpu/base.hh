@@ -70,6 +70,7 @@ class ThreadContext;
 
 class CusFU_SVE_tblMAC;
 class I2CE_driver;
+class AccelEMUL;
 
 struct AddressMonitor
 {
@@ -108,8 +109,6 @@ class CPUProgressEvent : public Event
 class BaseCPU : public ClockedObject
 {
   protected:
-
-    CusFU_SVE_tblMAC *tblmac_fu;
 
     /// Instruction count used for SPARC misc register
     /// @todo unify this with the counters that cpus individually keep
@@ -197,8 +196,10 @@ class BaseCPU : public ClockedObject
 
   public:
 
+    CusFU_SVE_tblMAC *tblmac_fu;
 
     I2CE_driver *i2ce_driver_fu;
+    AccelEMUL   *i2ce_emul_fu;
 
     /**
      * Purely virtual method that returns a reference to the data
@@ -862,6 +863,8 @@ class BaseCPU : public ClockedObject
 
 
     I2CE_driver *get_I2CE_Driver() { return this->i2ce_driver_fu; }
+
+    AccelEMUL *get_AccelEMUL() { return this->i2ce_emul_fu; }
 };
 
 } // namespace gem5

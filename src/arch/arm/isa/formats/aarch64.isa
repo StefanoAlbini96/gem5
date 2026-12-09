@@ -48,6 +48,7 @@ namespace Aarch64
 
     StaticInstPtr decodeCusSystemCTest(ExtMachInst machInst);
     StaticInstPtr decodeCusSystemCLoop(ExtMachInst machInst);
+    StaticInstPtr decodeCusSystemC_EMUL_Loop(ExtMachInst machInst);
 
     StaticInstPtr decodeCusFUInstr(ExtMachInst machInst);
     StaticInstPtr decodeSveInt(ExtMachInst machInst);
@@ -224,40 +225,28 @@ namespace Aarch64
         // Used to discriminate if it is a mem or compute instruction
         uint8_t opc = bits(machInst, 30, 29);
 
+        // cout << "Decoding with OPC = " << std::bitset<2>(opc) << endl;
+
         switch (opc) {
           case 0x0: // SVE memory instructions
+
             return decodeCusSveInt(machInst);
 
           case 0x1: // Compute instruction
+
             return new ComputeStep64(machInst, rdsp, rnsp);
 
+
           case 0x2: // Reduce instruction
-            return new Reduce64(machInst, rdsp, rnsp);
 
-          case 0x3: {
+            //return new Reduce64(machInst, rdsp, rnsp);
+            return decodeCusSystemC_EMUL_Loop(machInst);
 
-            // Bits to discriminate which of the "split-step" operations to do
-            uint8_t split_op = bits(machInst, 24, 23);
 
-            switch(split_op) {
-              case 0x0:
-                return new GetIdxs64(machInst, rdsp, rnsp);
+          case 0x3:
+            return decodeCusSystemCLoop(machInst);              
 
-              case 0x1:
-                return new DoTbl64(machInst, rdsp, rnsp);
 
-              case 0x2:
-                // return new DoMac64(machInst, rdsp, rnsp);
-                // return decodeCusSystemCTest(machInst);
-                return decodeCusSystemCLoop(machInst);
-
-              case 0x3:
-                return new SetPtr64(machInst, rdsp, rnsp);
-
-              default:
-                return new Unknown64(machInst);
-            }
-          }
           default:
             //M5_UNREACHABLE;
             return new Unknown64(machInst);

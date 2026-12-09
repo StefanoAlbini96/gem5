@@ -463,6 +463,75 @@ output decoder {{
 
 
 
+
+
+
+
+
+    template <class etype>
+    StaticInstPtr
+    decodeSveStructLoadSIInstsByNRegCusLDCB_I2CE_EMUL(uint8_t esize, ExtMachInst machInst,
+            uint8_t zt, RegIndex pg, RegIndex xn,
+            int64_t imm, int numregs, uint8_t cb_size)
+    {
+        static const char* nm[5][4] = {
+            { nullptr, nullptr, nullptr, nullptr},
+            { nullptr, nullptr, nullptr, nullptr},
+            { "ld2b", "ld2h", "ld2w", "ld2d" },
+            { "ld3b", "ld3h", "ld3w", "ld3d" },
+            { "ld4b", "ld4h", "ld4w", "ld4d" } };
+
+        switch (numregs) {
+            case 2:
+                return new SveLdStructSI_I2CE_LoadCB<etype,
+                        SveLoadRegImmMicroop_LoadCB_I2CE,
+                        SveDeIntrlv2MicroopCusLDCB_I2CE_EMUL>(
+                               nm[numregs][esize], machInst, MemReadOp,
+                               zt, pg, xn, imm, numregs, cb_size);
+            case 3:
+                return new SveLdStructSI_I2CE_LoadCB<etype,
+                        SveLoadRegImmMicroop_LoadCB_I2CE,
+                        SveDeIntrlv3MicroopCusLDCB_I2CE_EMUL>(
+                               nm[numregs][esize], machInst, MemReadOp,
+                               zt, pg, xn, imm, numregs, cb_size);
+            case 4:
+                return new SveLdStructSI_I2CE_LoadCB<etype,
+                        SveLoadRegImmMicroop_LoadCB_I2CE,
+                        SveDeIntrlv4MicroopCusLDCB_I2CE_EMUL>(
+                               nm[numregs][esize], machInst, MemReadOp,
+                               zt, pg, xn, imm, numregs, cb_size);
+        }
+        return new Unknown64(machInst);
+    }
+
+
+
+
+    StaticInstPtr
+    decodeSveStructLoadSIInstsCusLDCB_I2CE_EMUL(uint8_t esize, ExtMachInst machInst,
+            uint8_t zt, RegIndex pg, RegIndex xn,
+            int64_t imm, int numregs, uint8_t cb_size)
+    {
+        switch (esize) {
+            case 0:
+                return decodeSveStructLoadSIInstsByNRegCusLDCB_I2CE_EMUL<uint8_t>(esize,
+                        machInst, zt, pg, xn, imm, numregs, cb_size);
+            case 1:
+                return decodeSveStructLoadSIInstsByNRegCusLDCB_I2CE_EMUL<uint16_t>(esize,
+                        machInst, zt, pg, xn, imm, numregs, cb_size);
+            case 2:
+                return decodeSveStructLoadSIInstsByNRegCusLDCB_I2CE_EMUL<uint32_t>(esize,
+                        machInst, zt, pg, xn, imm, numregs, cb_size);
+            case 3:
+                return decodeSveStructLoadSIInstsByNRegCusLDCB_I2CE_EMUL<uint64_t>(esize,
+                        machInst, zt, pg, xn, imm, numregs, cb_size);
+        }
+        return new Unknown64(machInst);
+    }
+
+
+
+
     template <class etype>
     StaticInstPtr
     decodeSveStructLoadSIInstsByNRegCusLDINPUTS_I2CE(uint8_t esize, ExtMachInst machInst,
@@ -522,6 +591,75 @@ output decoder {{
         }
         return new Unknown64(machInst);
     }
+
+
+
+
+
+
+    template <class etype>
+    StaticInstPtr
+    decodeSveStructLoadSIInstsByNRegCusLDINPUTS_I2CE_EMUL(uint8_t esize, ExtMachInst machInst,
+            uint16_t n_loads, RegIndex upPredLane, RegIndex xn,
+            int numregs)
+    {
+        static const char* nm[5][4] = {
+            { nullptr, nullptr, nullptr, nullptr},
+            { nullptr, nullptr, nullptr, nullptr},
+            { "ld2b", "ld2h", "ld2w", "ld2d" },
+            { "ld3b", "ld3h", "ld3w", "ld3d" },
+            { "ld4b", "ld4h", "ld4w", "ld4d" } };
+
+        switch (numregs) {
+            case 2:
+                return new SveLdStructSICus_multiInputs<etype,
+                        SveLoadRegImmMicroopCus_I2CE,
+                        SveDeIntrlv2MicroopCusLDINPUTS_I2CE_EMUL>(
+                               nm[numregs][esize], machInst, MemReadOp,
+                               n_loads, upPredLane, xn, numregs);
+            case 3:
+                return new SveLdStructSICus_multiInputs<etype,
+                        SveLoadRegImmMicroopCus_I2CE,
+                        SveDeIntrlv3MicroopCusLDINPUTS_I2CE_EMUL>(
+                               nm[numregs][esize], machInst, MemReadOp,
+                               n_loads, upPredLane, xn, numregs);
+            case 4:
+                return new SveLdStructSICus_multiInputs<etype,
+                        SveLoadRegImmMicroopCus_I2CE,
+                        SveDeIntrlv4MicroopCusLDINPUTS_I2CE_EMUL>(
+                               nm[numregs][esize], machInst, MemReadOp,
+                               n_loads, upPredLane, xn, numregs);
+        }
+        return new Unknown64(machInst);
+    }
+
+
+
+    StaticInstPtr
+    decodeSveStructLoadSIInstsCusLDINPUTS_I2CE_EMUL(uint8_t esize, ExtMachInst machInst,
+            uint16_t n_loads, RegIndex upPredLane, RegIndex xn,
+            int numregs)
+    {
+        switch (esize) {
+            case 0:
+                return decodeSveStructLoadSIInstsByNRegCusLDINPUTS_I2CE_EMUL<uint8_t>(esize,
+                        machInst, n_loads, upPredLane, xn, numregs);
+            case 1:
+                return decodeSveStructLoadSIInstsByNRegCusLDINPUTS_I2CE_EMUL<uint16_t>(esize,
+                        machInst, n_loads, upPredLane, xn, numregs);
+            case 2:
+                return decodeSveStructLoadSIInstsByNRegCusLDINPUTS_I2CE_EMUL<uint32_t>(esize,
+                        machInst, n_loads, upPredLane, xn, numregs);
+            case 3:
+                return decodeSveStructLoadSIInstsByNRegCusLDINPUTS_I2CE_EMUL<uint64_t>(esize,
+                        machInst, n_loads, upPredLane, xn, numregs);
+        }
+        return new Unknown64(machInst);
+    }
+
+
+
+
 
 
 
@@ -748,6 +886,26 @@ output decoder {{
         return new Unknown64(machInst);
     }
 
+
+
+
+    StaticInstPtr
+    decodeReduceAndStore_I2CE_SC(ExtMachInst machInst,
+            RegIndex dest, RegIndex gp, RegIndex xn,
+            int64_t imm)
+    {
+
+        static const char* mnem = "reduce_store";
+
+        int numregs = 2;    
+
+
+        return new ReduceAndStore_I2CE_SC<
+            Reduce_en,
+            StoreReduced
+        >
+        (mnem, machInst, CusFUstepOp, dest, gp, xn, imm);
+    }
 
 
 
@@ -1464,6 +1622,20 @@ let {{
 
 
 
+        eaCode_ST_I2CE_EMUL = SPAlignmentCheckCode + '''
+
+        gem5::AccelEMUL* accel_emul = xc->tcBase()->getCpuPtr()->get_AccelEMUL();
+        unsigned n_learners = accel_emul->get_n_learners();
+
+        int memAccessSize = n_learners * sizeof(MemElemType);
+        EA = XBase + '''
+        if offsetIsImm:
+            eaCode_ST_I2CE_EMUL += '((int64_t) this->imm * eCount * sizeof(MemElemType))'
+        else:
+            eaCode_ST_I2CE_EMUL += '(XOffset * sizeof(MemElemType));'
+
+
+
         loadRdEnableCode = '''
         auto rdEn = std::vector<bool>(sizeof(MemElemType) * eCount, true);
         for (int i = 0; i < eCount; i++) {
@@ -1487,6 +1659,22 @@ let {{
             //        rdEn[sizeof(MemElemType) * i + j] = false;
             //    }
             //}
+
+            for (int i = n_learners; i < eCount; i++) {
+                for (int j = 0; j < sizeof(MemElemType); j++) {
+                    rdEn[sizeof(MemElemType) * i + j] = false;
+                }
+            }
+        }
+        '''
+
+        loadRdEnableCode_SC_TmpRes_EMUL = '''
+        auto rdEn = std::vector<bool>(sizeof(MemElemType) * eCount, true);
+
+        gem5::AccelEMUL* accel_emul = xc->tcBase()->getCpuPtr()->get_AccelEMUL();
+        unsigned n_learners = accel_emul->get_n_learners();
+
+        if(n_learners <= eCount){
 
             for (int i = n_learners; i < eCount; i++) {
                 for (int j = 0; j < sizeof(MemElemType); j++) {
@@ -1532,6 +1720,25 @@ let {{
 
         '''
 
+        loadMemAccCodeCus_I2CE_loadIDXS_EMUL = '''
+
+        // Pointer to the DRIVER
+        gem5::AccelEMUL* accel_emul = xc->tcBase()->getCpuPtr()->get_AccelEMUL();
+        
+        // cout << \"LOADING INDEXES\" << endl;
+
+        for (int i = 0; i < eCount; i++) {
+            if (GpOp_x[i]) {
+                accel_emul->load_packed_idxs(i, memDataView[i]);
+            } else {
+                // Nothing ...
+            }
+        }
+
+        accel_emul->notify_ld_complete();
+
+        '''
+
         loadMemAccCodeCus_I2CE_loadTmpRes = '''
         // Pointer to the DRIVER
 
@@ -1542,10 +1749,19 @@ let {{
         if(n_learners <= eCount){
             for (int i = 0; i < n_learners; i++) {
                 i2ce_driver_ptr->ld_tmp_res(i, bitsToFloat32(memDataView[i]));
+            }
+        }
+        '''
 
-                // if (GpOp_x[i]) {
-                //}
-                // No else since the accelerator has many lanes as the number or learners
+        loadMemAccCodeCus_I2CE_loadTmpRes_EMUL = '''
+        // Pointer to the DRIVER
+
+        gem5::AccelEMUL* accel_emul = xc->tcBase()->getCpuPtr()->get_AccelEMUL();
+        unsigned n_learners = accel_emul->get_n_learners();
+
+        if(n_learners <= eCount){
+            for (int i = 0; i < n_learners; i++) {
+                accel_emul->ld_tmp_res(i, bitsToFloat32(memDataView[i]));
             }
         }
         '''
@@ -1580,9 +1796,6 @@ let {{
 
         storeMemAccCusCode_I2CE = '''
 
-        //gem5::I2CE_driver* i2ce_driver_ptr = xc->tcBase()->getCpuPtr()->get_I2CE_Driver();
-        //unsigned n_learners = i2ce_driver_ptr->get_n_learners();
-
         if(n_learners <= eCount){
 
             for(int i=0; i<n_learners; i++){
@@ -1596,22 +1809,25 @@ let {{
                     wrEn[sizeof(MemElemType) * i + j] = false;
                 }
             }
-
-
-            //for (int i = 0; i < eCount; i++) {
-            //    if (GpOp_x[i]) {
-            //        float out_val = i2ce_driver_ptr->get_out_value(i);
-            //        cout << \"out_val = \" << out_val << endl;
-            //        memDataView[i] = out_val;
-            //    } else {
-            //        memDataView[i] = 0;
-            //        for (int j = 0; j < sizeof(MemElemType); j++) {
-            //            wrEn[sizeof(MemElemType) * i + j] = false;
-            //        }
-            //    }
-            //}
         }
-        //fup->reset_out_vals();
+        '''
+
+
+        storeMemAccCusCode_I2CE_EMUL = '''
+
+        if(n_learners <= eCount){
+
+            for(int i=0; i<n_learners; i++){
+                float out_val = accel_emul->get_out_value(i);
+                memDataView[i] = out_val;
+            }
+            for(int i=n_learners; i<eCount; i++){
+                memDataView[i] = 0.0;
+                for (int j = 0; j < sizeof(MemElemType); j++) {
+                    wrEn[sizeof(MemElemType) * i + j] = false;
+                }
+            }
+        }
         '''
 
 
@@ -1714,6 +1930,18 @@ let {{
              'fa_code' : ''},
             ['IsLoad'])
 
+        loadCus_I2CELDIDXIop_EMUL = ArmInstObjParams('ldidx1',
+            'SveContigLoadSI_I2CELDIDX_EMUL' if offsetIsImm else 'SveContigLoadSS_I2CELDIDX_EMUL',
+            'SveContigMemSI' if offsetIsImm else 'SveContigMemSS',
+            {'tpl_header': tplHeader,
+             'tpl_args': tplArgs,
+             'rden_code' : loadRdEnableCode,
+             'memacc_code': loadMemAccCodeCus_I2CE_loadIDXS_EMUL,
+             'ea_code' : sveEnabledCheckCode + eaCode,
+             'fault_code' : '',
+             'fa_code' : ''},
+            ['IsLoad'])
+
         loadCus_I2CE_LDTmpRes = ArmInstObjParams('ldtmpres1',
             'SveContigLoadSI_I2CE_LDTmpRes' if offsetIsImm else 'SveContigLoadSS_I2CE_LDTmpRes',
             'SveContigMemSI' if offsetIsImm else 'SveContigMemSS',
@@ -1721,6 +1949,18 @@ let {{
              'tpl_args': tplArgs,
              'rden_code' : loadRdEnableCode_SC_TmpRes,
              'memacc_code': loadMemAccCodeCus_I2CE_loadTmpRes,
+             'ea_code' : sveEnabledCheckCode + eaCode,
+             'fault_code' : '',
+             'fa_code' : ''},
+            ['IsLoad'])
+
+        loadCus_I2CE_LDTmpRes_EMUL = ArmInstObjParams('ldtmpres1',
+            'SveContigLoadSI_I2CE_LDTmpRes_EMUL' if offsetIsImm else 'SveContigLoadSS_I2CE_LDTmpRes_EMUL',
+            'SveContigMemSI' if offsetIsImm else 'SveContigMemSS',
+            {'tpl_header': tplHeader,
+             'tpl_args': tplArgs,
+             'rden_code' : loadRdEnableCode_SC_TmpRes_EMUL,
+             'memacc_code': loadMemAccCodeCus_I2CE_loadTmpRes_EMUL,
              'ea_code' : sveEnabledCheckCode + eaCode,
              'fault_code' : '',
              'fa_code' : ''},
@@ -1758,6 +1998,17 @@ let {{
              'fa_code' : ''},
             ['IsStore'])
 
+        storeCus_I2CE_EMUL_Iop = ArmInstObjParams('st1cus',
+            'SveContigStoreSICus_I2CE_EMUL' if offsetIsImm else 'SveContigStoreSSCus_I2CE_EMUL',
+            'SveContigMemSI' if offsetIsImm else 'SveContigMemSS',
+            {'tpl_header': tplHeader,
+             'tpl_args': tplArgs,
+             'wren_code': storeWrEnableCode,
+             'memacc_code': storeMemAccCusCode_I2CE_EMUL,
+             'ea_code' : sveEnabledCheckCode + eaCode_ST_I2CE_EMUL,
+             'fa_code' : ''},
+            ['IsStore'])
+
         storeCusOutIop = ArmInstObjParams('stoutcus',
             'SveStoreCusOutImmMicroop' if offsetIsImm else 'SveStoreCusOutMicroop',
             'MicroOp',
@@ -1785,20 +2036,26 @@ let {{
             header_output += SveContigMemSIOpDeclare.subst(loadIop)
             header_output += SveContigMemSIOpDeclare.subst(loadCusLDIDXIop)
             header_output += SveContigMemSIOpDeclare.subst(loadCus_I2CELDIDXIop)
+            header_output += SveContigMemSIOpDeclare.subst(loadCus_I2CELDIDXIop_EMUL)
             header_output += SveContigMemSIOpDeclare.subst(loadCus_I2CE_LDTmpRes)
+            header_output += SveContigMemSIOpDeclare.subst(loadCus_I2CE_LDTmpRes_EMUL)
             header_output += SveContigMemSIOpDeclare.subst(storeIop)
             header_output += SveContigMemSIOpDeclare.subst(storeCusIop)
             header_output += SveContigMemSIOpDeclare.subst(storeCus_I2CE_Iop)
+            header_output += SveContigMemSIOpDeclare.subst(storeCus_I2CE_EMUL_Iop)
             header_output += SveContigMemSIOpDeclareCus.subst(storeCusOutIop)
             header_output += SveContigMemSIOpDeclare.subst(faultIop)
         else:
             header_output += SveContigMemSSOpDeclare.subst(loadIop)
             header_output += SveContigMemSSOpDeclare.subst(loadCusLDIDXIop)
             header_output += SveContigMemSSOpDeclare.subst(loadCus_I2CELDIDXIop)
+            header_output += SveContigMemSSOpDeclare.subst(loadCus_I2CELDIDXIop_EMUL)
             header_output += SveContigMemSSOpDeclare.subst(loadCus_I2CE_LDTmpRes)
+            header_output += SveContigMemSSOpDeclare.subst(loadCus_I2CE_LDTmpRes_EMUL)
             header_output += SveContigMemSSOpDeclare.subst(storeIop)
             header_output += SveContigMemSSOpDeclare.subst(storeCusIop)
             header_output += SveContigMemSSOpDeclare.subst(storeCus_I2CE_Iop)
+            header_output += SveContigMemSSOpDeclare.subst(storeCus_I2CE_EMUL_Iop)
             header_output += SveContigMemSSOpDeclareCus.subst(storeCusOutIop)
             header_output += SveContigMemSSOpDeclare.subst(faultIop)
         exec_output += (
@@ -1811,9 +2068,15 @@ let {{
             SveContigLoadExecute.subst(loadCus_I2CELDIDXIop) +
             SveContigLoadInitiateAcc.subst(loadCus_I2CELDIDXIop) +
             SveContigLoadCompleteAcc.subst(loadCus_I2CELDIDXIop) +
+            SveContigLoadExecute.subst(loadCus_I2CELDIDXIop_EMUL) +
+            SveContigLoadInitiateAcc.subst(loadCus_I2CELDIDXIop_EMUL) +
+            SveContigLoadCompleteAcc.subst(loadCus_I2CELDIDXIop_EMUL) +
             SveContigLoadExecute.subst(loadCus_I2CE_LDTmpRes) +
             SveContigLoadInitiateAcc.subst(loadCus_I2CE_LDTmpRes) +
             SveContigLoadCompleteAcc.subst(loadCus_I2CE_LDTmpRes) +
+            SveContigLoadExecute.subst(loadCus_I2CE_LDTmpRes_EMUL) +
+            SveContigLoadInitiateAcc.subst(loadCus_I2CE_LDTmpRes_EMUL) +
+            SveContigLoadCompleteAcc.subst(loadCus_I2CE_LDTmpRes_EMUL) +
             SveContigStoreExecute.subst(storeIop) +
             SveContigStoreInitiateAcc.subst(storeIop) +
             SveContigStoreCompleteAcc.subst(storeIop) +
@@ -1823,6 +2086,9 @@ let {{
             SveContigStoreExecute.subst(storeCus_I2CE_Iop) +
             SveContigStoreInitiateAcc.subst(storeCus_I2CE_Iop) +
             SveContigStoreCompleteAcc.subst(storeCus_I2CE_Iop) +
+            SveContigStoreExecute.subst(storeCus_I2CE_EMUL_Iop) +
+            SveContigStoreInitiateAcc.subst(storeCus_I2CE_EMUL_Iop) +
+            SveContigStoreCompleteAcc.subst(storeCus_I2CE_EMUL_Iop) +
             SveContigStoreExecute.subst(storeCusOutIop) +
             SveContigStoreInitiateAcc.subst(storeCusOutIop) +
             SveContigStoreCompleteAcc.subst(storeCusOutIop) +
@@ -1849,8 +2115,20 @@ let {{
 
         for args in loadTplArgs:
             substDict = {'tpl_args': '<%s>' % ', '.join(args),
+                         'class_name': 'SveContigLoadSI_I2CELDIDX_EMUL' if offsetIsImm
+                                       else 'SveContigLoadSS_I2CELDIDX_EMUL'}
+            exec_output += SveContigMemExecDeclare.subst(substDict)
+
+        for args in loadTplArgs:
+            substDict = {'tpl_args': '<%s>' % ', '.join(args),
                          'class_name': 'SveContigLoadSI_I2CE_LDTmpRes' if offsetIsImm
                                        else 'SveContigLoadSS_I2CE_LDTmpRes'}
+            exec_output += SveContigMemExecDeclare.subst(substDict)
+
+        for args in loadTplArgs:
+            substDict = {'tpl_args': '<%s>' % ', '.join(args),
+                         'class_name': 'SveContigLoadSI_I2CE_LDTmpRes_EMUL' if offsetIsImm
+                                       else 'SveContigLoadSS_I2CE_LDTmpRes_EMUL'}
             exec_output += SveContigMemExecDeclare.subst(substDict)
 
         for args in storeTplArgs:
@@ -1868,6 +2146,12 @@ let {{
             substDict = {'tpl_args': '<%s>' % ', '.join(args),
                          'class_name': 'SveContigStoreSICus_I2CE' if offsetIsImm
                                        else 'SveContigStoreSSCus_I2CE'}
+            exec_output += SveContigMemExecDeclare.subst(substDict)
+
+        for args in storeTplArgsCus:
+            substDict = {'tpl_args': '<%s>' % ', '.join(args),
+                         'class_name': 'SveContigStoreSICus_I2CE_EMUL' if offsetIsImm
+                                       else 'SveContigStoreSSCus_I2CE_EMUL'}
             exec_output += SveContigMemExecDeclare.subst(substDict)
 
         for args in storeTplArgsCus:
@@ -2326,7 +2610,7 @@ let {{
             unsigned int absIdx = (regIndex + numRegs * i);
             unsigned int srcIdx = absIdx % eCount;
             unsigned int srcVec = absIdx / eCount;
-            // cout << \"LOADING CB --> \" << this->regIndex << \", \" << i << \", \" << bitsToFloat32(AA64IntrlvReg0_x[srcIdx]) << \", \" << endl;
+            // cout << \"LOADING CB SC --> \" << this->regIndex << \", \" << i << \", \" << bitsToFloat32(AA64IntrlvReg0_x[srcIdx]) << \", \" << endl;
             
             int lane = (eCount * n_iter) + i;
 
@@ -2405,6 +2689,107 @@ let {{
             for nreg in range(2,5):
                 substDict = {'targs' : type,
                         'class_name' : 'SveDeIntrlv' + str(nreg) + 'MicroopCusLDCB_I2CE'}
+                exec_output += SveIntrlvMicroopExecDeclare.subst(substDict)
+
+
+
+
+
+
+    def emitCusFUCodebookSveDeInterleaveMicroop_I2CE_EMUL():
+        global header_output, exec_output, decoders
+        code2 = sveEnabledCheckCode + '''
+        unsigned eCount = ArmStaticInst::getCurSveVecLen<Element>(
+                xc->tcBase());
+
+        // Pointer to the DRIVER
+        gem5::AccelEMUL* accel_emul = xc->tcBase()->getCpuPtr()->get_AccelEMUL();
+
+        // cout << \"eCount = \" << eCount << endl;
+
+        for (unsigned int i = 0; i < eCount; ++i) {
+            unsigned int absIdx = (regIndex + numRegs * i);
+            unsigned int srcIdx = absIdx % eCount;
+            unsigned int srcVec = absIdx / eCount;
+            // cout << \"LOADING CB C++ --> \" << this->regIndex << \", \" << i << \", \" << bitsToFloat32(AA64IntrlvReg0_x[srcIdx]) << \", \" << endl;
+            
+            int lane = (eCount * n_iter) + i;
+
+            if (srcVec == 0)
+                accel_emul->ld_codebooks(this->regIndex, lane, bitsToFloat32(AA64IntrlvReg0_x[srcIdx]), cb_size);
+            else if(srcVec == 1)
+                accel_emul->ld_codebooks(this->regIndex, lane, bitsToFloat32(AA64IntrlvReg1_x[srcIdx]), cb_size);
+        }'''
+
+        code3 = sveEnabledCheckCode + '''
+        unsigned eCount = ArmStaticInst::getCurSveVecLen<Element>(
+                xc->tcBase());
+
+        // Pointer to the DRIVER
+        gem5::I2CE_driver* i2ce_driver_ptr = xc->tcBase()->getCpuPtr()->get_I2CE_Driver();
+
+        for (unsigned int i = 0; i < eCount; ++i) {
+            unsigned int absIdx = (regIndex + numRegs * i);
+            unsigned int srcIdx = absIdx % eCount;
+            unsigned int srcVec = absIdx / eCount;
+            if (srcVec == 0)
+                i2ce_driver_ptr->ld_codebooks(this->regIndex, i, bitsToFloat32(AA64IntrlvReg0_x[srcIdx]), cb_size);
+            else if(srcVec == 1)
+                i2ce_driver_ptr->ld_codebooks(this->regIndex, i, bitsToFloat32(AA64IntrlvReg1_x[srcIdx]), cb_size);
+            else if(srcVec == 2)
+                i2ce_driver_ptr->ld_codebooks(this->regIndex, i, bitsToFloat32(AA64IntrlvReg2_x[srcIdx]), cb_size);
+        }'''
+
+        code4 = sveEnabledCheckCode + '''
+        unsigned eCount = ArmStaticInst::getCurSveVecLen<Element>(
+                xc->tcBase());
+
+        // Pointer to the DRIVER
+        gem5::I2CE_driver* i2ce_driver_ptr = xc->tcBase()->getCpuPtr()->get_I2CE_Driver();
+
+        for (unsigned int i = 0; i < eCount; ++i) {
+            unsigned int absIdx = (regIndex + numRegs * i);
+            unsigned int srcIdx = absIdx % eCount;
+            unsigned int srcVec = absIdx / eCount;
+            if (srcVec == 0){
+                i2ce_driver_ptr->ld_codebooks(this->regIndex, i, bitsToFloat32(AA64IntrlvReg0_x[srcIdx]), cb_size);
+            }
+            else if(srcVec == 1){
+                i2ce_driver_ptr->ld_codebooks(this->regIndex, i, bitsToFloat32(AA64IntrlvReg1_x[srcIdx]), cb_size);
+            }
+            else if(srcVec == 2){
+                i2ce_driver_ptr->ld_codebooks(this->regIndex, i, bitsToFloat32(AA64IntrlvReg2_x[srcIdx]), cb_size);
+            }
+            else if(srcVec == 3){
+                i2ce_driver_ptr->ld_codebooks(this->regIndex, i, bitsToFloat32(AA64IntrlvReg3_x[srcIdx]), cb_size);
+            }
+        }'''
+
+        iop2 = ArmInstObjParams('deintrlv',
+                'SveDeIntrlv2MicroopCusLDCB_I2CE_EMUL',
+                'MicroOp',
+                {'code': code2},
+                ['IsMicroop'])
+        iop3 = ArmInstObjParams('deintrlv',
+                'SveDeIntrlv3MicroopCusLDCB_I2CE_EMUL',
+                'MicroOp',
+                {'code': code3},
+                ['IsMicroop'])
+        iop4 = ArmInstObjParams('deintrlv',
+                'SveDeIntrlv4MicroopCusLDCB_I2CE_EMUL',
+                'MicroOp',
+                {'code': code4},
+                ['IsMicroop'])
+        header_output += SveDeIntrlvMicroopDeclare_I2CE_LoadCB.subst(iop2);
+        header_output += SveDeIntrlvMicroopDeclare_I2CE_LoadCB.subst(iop3);
+        header_output += SveDeIntrlvMicroopDeclare_I2CE_LoadCB.subst(iop4);
+        exec_output += SveIntrlvMicroopExecute.subst(iop2);
+        exec_output += SveIntrlvMicroopExecute.subst(iop3);
+        exec_output += SveIntrlvMicroopExecute.subst(iop4);
+        for type in ('uint8_t', 'uint16_t', 'uint32_t', 'uint64_t'):
+            for nreg in range(2,5):
+                substDict = {'targs' : type,
+                        'class_name' : 'SveDeIntrlv' + str(nreg) + 'MicroopCusLDCB_I2CE_EMUL'}
                 exec_output += SveIntrlvMicroopExecDeclare.subst(substDict)
 
 
@@ -2518,6 +2903,116 @@ let {{
             for nreg in range(2,5):
                 substDict = {'targs' : type,
                         'class_name' : 'SveDeIntrlv' + str(nreg) + 'MicroopCusLDINPUTS_I2CE'}
+                exec_output += SveIntrlvMicroopExecDeclare.subst(substDict)
+
+
+
+
+
+
+    def emitCusFUINPUTSSveDeInterleaveMicroop_I2CE_EMUL():
+    
+        global header_output, exec_output, decoders
+        code2 = sveEnabledCheckCode + '''
+        unsigned eCount = ArmStaticInst::getCurSveVecLen<Element>(
+                xc->tcBase());
+
+        // Pointer to the DRIVER
+        gem5::AccelEMUL* accel_emul = xc->tcBase()->getCpuPtr()->get_AccelEMUL();
+
+        for (unsigned int i = 0; i < eCount; ++i) {
+            unsigned int absIdx = (regIndex + numRegs * i);
+            unsigned int srcIdx = absIdx % eCount;
+            unsigned int srcVec = absIdx / eCount;
+
+            // cout << \"Ld Inputs --> \" << this->regIndex << \", \" << i << \", \" << input_index << \", \" << bitsToFloat32(AA64IntrlvReg0_x[srcIdx]) << endl;
+
+            if (srcVec == 0){
+                accel_emul->ld_inputs(this->regIndex, i, input_index, bitsToFloat32(AA64IntrlvReg0_x[srcIdx]));
+            }
+            else if(srcVec == 1) {
+                accel_emul->ld_inputs(this->regIndex, i, input_index, bitsToFloat32(AA64IntrlvReg1_x[srcIdx]));
+            }   
+        }
+
+        if(this->is_last){
+            // cout << \"De-interleaved with notify...\" << endl;
+            
+            accel_emul->set_n_loads(this->n_loaded);
+
+        }
+
+        '''
+
+        code3 = sveEnabledCheckCode + '''
+        unsigned eCount = ArmStaticInst::getCurSveVecLen<Element>(
+                xc->tcBase());
+
+        // Pointer to the DRIVER
+        gem5::I2CE_driver* i2ce_driver_ptr = xc->tcBase()->getCpuPtr()->get_I2CE_Driver();
+
+        for (unsigned int i = 0; i < eCount; ++i) {
+            unsigned int absIdx = (regIndex + numRegs * i);
+            unsigned int srcIdx = absIdx % eCount;
+            unsigned int srcVec = absIdx / eCount;
+            if (srcVec == 0)
+                i2ce_driver_ptr->ld_inputs(this->regIndex, i, input_index, bitsToFloat32(AA64IntrlvReg0_x[srcIdx]));
+            else if(srcVec == 1)
+                i2ce_driver_ptr->ld_inputs(this->regIndex, i, input_index, bitsToFloat32(AA64IntrlvReg1_x[srcIdx]));
+            else if(srcVec == 2)
+                i2ce_driver_ptr->ld_inputs(this->regIndex, i, input_index, bitsToFloat32(AA64IntrlvReg2_x[srcIdx]));
+        }'''
+
+        code4 = sveEnabledCheckCode + '''
+        unsigned eCount = ArmStaticInst::getCurSveVecLen<Element>(
+                xc->tcBase());
+
+        // Pointer to the DRIVER
+        gem5::I2CE_driver* i2ce_driver_ptr = xc->tcBase()->getCpuPtr()->get_I2CE_Driver();
+
+        for (unsigned int i = 0; i < eCount; ++i) {
+            unsigned int absIdx = (regIndex + numRegs * i);
+            unsigned int srcIdx = absIdx % eCount;
+            unsigned int srcVec = absIdx / eCount;
+            if (srcVec == 0){
+                i2ce_driver_ptr->ld_inputs(this->regIndex, i, input_index, bitsToFloat32(AA64IntrlvReg0_x[srcIdx]));
+            }
+            else if(srcVec == 1){
+                i2ce_driver_ptr->ld_inputs(this->regIndex, i, input_index, bitsToFloat32(AA64IntrlvReg1_x[srcIdx]));
+            }
+            else if(srcVec == 2){
+                i2ce_driver_ptr->ld_inputs(this->regIndex, i, input_index, bitsToFloat32(AA64IntrlvReg2_x[srcIdx]));
+            }
+            else if(srcVec == 3){
+                i2ce_driver_ptr->ld_inputs(this->regIndex, i, input_index, bitsToFloat32(AA64IntrlvReg3_x[srcIdx]));
+            }
+        }'''
+
+        iop2 = ArmInstObjParams('deintrlv',
+                'SveDeIntrlv2MicroopCusLDINPUTS_I2CE_EMUL',
+                'MicroOp',
+                {'code': code2},
+                ['IsMicroop'])
+        iop3 = ArmInstObjParams('deintrlv',
+                'SveDeIntrlv3MicroopCusLDINPUTS_I2CE_EMUL',
+                'MicroOp',
+                {'code': code3},
+                ['IsMicroop'])
+        iop4 = ArmInstObjParams('deintrlv',
+                'SveDeIntrlv4MicroopCusLDINPUTS_I2CE_EMUL',
+                'MicroOp',
+                {'code': code4},
+                ['IsMicroop'])
+        header_output += SveDeIntrlvMicroopDeclareCus_multiInputs.subst(iop2);
+        header_output += SveDeIntrlvMicroopDeclareCus_multiInputs.subst(iop3);
+        header_output += SveDeIntrlvMicroopDeclareCus_multiInputs.subst(iop4);
+        exec_output += SveIntrlvMicroopExecute.subst(iop2);
+        exec_output += SveIntrlvMicroopExecute.subst(iop3);
+        exec_output += SveIntrlvMicroopExecute.subst(iop4);
+        for type in ('uint8_t', 'uint16_t', 'uint32_t', 'uint64_t'):
+            for nreg in range(2,5):
+                substDict = {'targs' : type,
+                        'class_name' : 'SveDeIntrlv' + str(nreg) + 'MicroopCusLDINPUTS_I2CE_EMUL'}
                 exec_output += SveIntrlvMicroopExecDeclare.subst(substDict)
 
 
@@ -2782,8 +3277,11 @@ let {{
         for (int i = 0; i < eCount; i++) {
             int gpIdx = (regIndex * eCount + i) / numRegs;
 
+            // cout << \"[i] = \" << i << \" | gpIdx = \" << gpIdx << \" | cb_size = \" << cb_size << endl;
+
             // if (GpOp_x[gpIdx]) {
             if (gpIdx < cb_size) {
+                // cout << \" gpIdx < cb_size --> \" << bitsToFloat32(memDataView[i]) << endl;
                 AA64FpDest_x[i] = memDataView[i];
             } else {
                 AA64FpDest_x[i] = 0;
@@ -2812,23 +3310,27 @@ let {{
 
         // Remove 1 to load FULL if predicate is 0
         uint8_t last_lane = (UpPredLane - 1);
+        // cout << \"UpPredLane: \" <<  static_cast<int>(UpPredLane) << endl;
+        // cout << \"last_lane: \" <<  static_cast<int>(last_lane) << endl;
 
         for (int i = 0; i < eCount; i++) {
             int gpIdx = (regIndex * eCount + i) / numRegs;
             
-            // cout << \"gpIdx = \" << gpIdx << \"  | UpPredLane = \" << UpPredLane  << \"  | LastLane = \" << last_lane << endl;
+            // cout << \"gpIdx = \" << gpIdx << \"  | UpPredLane = \" << static_cast<int>(UpPredLane)  << \"  | LastLane = \" << static_cast<int>(last_lane) << endl;
 
             if (this->use_pred){
                 if (gpIdx <= last_lane) {
                     float value = memDataView[i];
                     AA64FpDest_x[i] = value;
+                    // cout << \"gpIdx <= last lane  | value = \" << bitsToFloat32(value) << endl;
                     // cout << \"      Loading for lane \" << gpIdx << \" Value: \" << AA64FpDest_x[i] << \" | \" << bitsToFloat32(value) << endl;
                 } else {
+                    // cout << \"gpIdx > last lane\" << endl;
                     AA64FpDest_x[i] = 0;
                 }
             } else {
                     float value = memDataView[i];
-                    //cout << \"      Loading for lane \" << gpIdx << \" Value: \" << AA64FpDest_x[i] << \" | \" << bitsToFloat32(value) << endl;
+                    // cout << \"      Loading for lane \" << gpIdx << \" Value: \" << AA64FpDest_x[i] << \" | \" << bitsToFloat32(value) << endl;
                     AA64FpDest_x[i] = value;
             }
         }
@@ -3415,9 +3917,13 @@ let {{
 
     emitCusFUINPUTSSveDeInterleaveMicroop_I2CE()
 
+    emitCusFUINPUTSSveDeInterleaveMicroop_I2CE_EMUL()
+
     emitSveDeInterleaveMicroop_I2CE()
 
     emitCusFUCodebookSveDeInterleaveMicroop_I2CE()
+
+    emitCusFUCodebookSveDeInterleaveMicroop_I2CE_EMUL()
 
     # For the custom LOAD INTERLEAVED into the FU INPUTS
     emitCusFUInputsSveDeInterleaveMicroop()
