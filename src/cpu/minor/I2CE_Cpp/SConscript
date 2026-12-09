@@ -1,0 +1,8 @@
+# # -*- mode:python -*-
+
+
+Import('*')
+
+
+SimObject('I2CE_Cpp.py', sim_objects=["AccelEMUL"])
+Source('accel_emul.cc')
