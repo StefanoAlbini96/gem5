@@ -308,30 +308,14 @@ I2CE_driver::startup()
 void
 I2CE_driver::push(float new_in)
 {
-
-//     // printf("[DRIVER] New IN received = %f\n", new_in);
-
-//     // input_fifo.push_back(new_in);
-//     accel->input_fifo.push_back(new_in);
-    
-//     int nelems = accel->input_fifo.size();
-//     en.write(true);
-//     // printf("[push()] FIFO nelems = %d\n", nelems);
-
 }
 
 
 void
 I2CE_driver::compute_enable()
 {
-    // printf("Enabling the accelerator\n");
-    // en.write(true);
-    // std::cout
-    //     << "[COMPUTE]"
-    //     << " gem5 tick=" << curTick()
-    //     << " SC time=" << sc_time_stamp()
-    //     << " SC delta=" << sc_delta_count()
-    //     << std::endl;
+
+    printf("I2CE ENABLE\n");
 
     en_trigger.write(!en_trigger.read());
 
@@ -344,33 +328,16 @@ I2CE_driver::compute_enable()
 void
 I2CE_driver::compute_disable()
 {
-    // printf("Disabling the accelerator\n");
-    // en.write(false);
 }
-
 
 void
 I2CE_driver::reduce_enable()
 {
-    // printf("Triggering the reduce\n");
-    
-    // std::cout
-    //     << "[REDUCE]"
-    //     << " gem5 tick=" << curTick()
-    //     << " SC time=" << sc_time_stamp()
-    //     << " SC delta=" << sc_delta_count()
-    //     << std::endl;
-
     red_trigger.write(!red_trigger.read());
 }
 
 
 
-
-void
-I2CE_driver::drive()
-{
-}
 
 
 void I2CE_driver::stall()
@@ -417,7 +384,6 @@ void I2CE_driver::set_n_loads(uint32_t simd_lds)
 {
     n_simd_loads.write(simd_lds);
 }
-
 
 
 bool I2CE_driver::is_ld_complete()
@@ -474,6 +440,7 @@ void I2CE_driver::ld_tmp_res(int learner_id, float val)
     // Also reset the result registers used for the reduction
     rst_mac.write(!rst_mac.read());
 }
+
 
 float I2CE_driver::get_out_value(int learner_id)
 {

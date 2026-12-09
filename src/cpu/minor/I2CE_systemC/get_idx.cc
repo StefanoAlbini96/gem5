@@ -159,8 +159,10 @@ void get_idx::comb_method()
     bool en_next = idx_en_reg.read();
 
     // Rising edge of EN input
-    bool en_rising = in_en.read() && !idx_en_prev_nxt.read();
+    // bool en_rising = in_en.read() && !idx_en_prev_nxt.read();
+    bool en_rising = in_en.read() && !idx_en_prev_reg.read();
 
+    en_cc_counter_nxt.write(en_cc_counter_reg.read());
 
     // If rising edge, start the internal EN
     if(!idx_en_reg.read() && en_rising){
@@ -172,7 +174,8 @@ void get_idx::comb_method()
         en_cc_counter_nxt.write(en_cc_counter_reg.read() + 1);  // Increment the counter
     }
 
-    if(en_cc_counter_nxt.read() == (cc_active.read() - 1)){
+    // if(en_cc_counter_nxt.read() == (cc_active.read() - 1)){
+    if(en_cc_counter_reg.read() == (cc_active.read() - 1)){
         en_next = false;
     }
 

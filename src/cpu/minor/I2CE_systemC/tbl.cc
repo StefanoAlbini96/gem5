@@ -1,5 +1,6 @@
 #include "tbl.hh"
 
+#include "definitions.hh"
 
 
 void tbl::clock_thread()
@@ -16,7 +17,7 @@ void tbl::clock_thread()
     // Initialize
     for(int learner=0; learner<num_learners; learner++){
         for(int lane=0; lane<n_lanes; lane++){
-            weights_reg[learner][lane].write(0.0);
+            weights_reg[learner][lane].write((float_type)0.0);
         }
     }
 

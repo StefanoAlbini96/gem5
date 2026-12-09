@@ -30,7 +30,7 @@ class I2CE_driver : public gem5::SimObject
         I2CE_driver(const gem5::I2CE_driverParams &params);
         ~I2CE_driver() override;
 
-        void drive();
+        // void drive();
 
         void stall();
         void enable();
