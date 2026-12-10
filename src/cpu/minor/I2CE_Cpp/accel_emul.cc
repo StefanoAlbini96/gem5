@@ -271,6 +271,23 @@ AccelEMUL::AccelEMUL(const gem5::AccelEMULParams &params)
         printf("n_learners : %d\n", this->n_learners);
         printf("simd_lanes : %d\n", this->simd_lanes);
         printf("--------------------\n");
+
+
+        numSteps
+            .name("AccelEMUL.numSteps")
+            .desc("Number of steps.");
+
+        numUsefulSteps
+            .name("AccelEMUL.numUsefulSteps")
+            .desc("Number of useful steps.");
+
+        miscountedCC
+            .name("AccelEMUL.miscountedCC")
+            .desc("Number of CC miscounted for the lifetime of the accelerator.");
+
+        miscountedSeconds
+            .name("AccelEMUL.miscountedSeconds")
+            .desc("Number of seconds miscounted for the lifetime of the accelerator.");
     
     }
 
@@ -420,6 +437,9 @@ AccelEMUL::compute_enable()
 
     for(int step=0; step<n_steps_all; step++){
 
+        ++numSteps;
+
+
         // printf("\n============= STEP %d =============\n", step);
 
         // I extract new inputs only when I am unpacking actually meaningful indexes
@@ -427,6 +447,7 @@ AccelEMUL::compute_enable()
         if(step < n_steps){
             // printf("Get new inputs...\n");
             inputs = this->get_next_inputs();
+            ++numUsefulSteps;
         } else {
             inputs.assign(this->n_learners, vector<float>(this->simd_lanes, 0.0));
         }
@@ -451,6 +472,13 @@ AccelEMUL::compute_enable()
     }
 
 
+    miscountedCC = (static_cast<int>(numSteps.value()) - static_cast<int>(numUsefulSteps.value()));
+
+    miscountedSeconds = (
+        static_cast<int>(miscountedCC.value())
+        * 250                           // convert to ticks
+        / gem5::sim_clock::Frequency    // get the seconds
+    );
 }
 
 

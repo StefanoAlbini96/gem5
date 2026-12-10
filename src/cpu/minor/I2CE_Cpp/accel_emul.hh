@@ -6,6 +6,8 @@
 
 #include "sim/sim_object.hh"
 
+#include "base/statistics.hh"
+#include "sim/core.hh"
 
 #include "cpu/minor/cpu.hh"
 #include "cpu/minor/func_unit.hh"
@@ -283,6 +285,13 @@ class AccelEMUL : public gem5::SimObject
     Index_retrieval idx_ret;
     Table_lookup tbl_lu;
     Compute cmpt;
+
+
+
+    gem5::statistics::Scalar numSteps;
+    gem5::statistics::Scalar numUsefulSteps;
+    gem5::statistics::Scalar miscountedCC;
+    gem5::statistics::Scalar miscountedSeconds;
 
 
     // /**
